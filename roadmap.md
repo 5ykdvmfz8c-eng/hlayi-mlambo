@@ -10,6 +10,7 @@
 - [x] Repayments (record, reverse)
 - [x] Statements (PDF, print, history)
 - [x] Reports (PDF + Excel)
+- [x] Loan agreements (PDF, e-sign link)
 - [ ] Notifications centre
 - [ ] Staff management + daily credit allowance + settings
 - [ ] Tests for finance rules, end-to-end check

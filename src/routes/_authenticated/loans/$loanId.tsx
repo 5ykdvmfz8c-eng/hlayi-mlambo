@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { FileSignature } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { ArrowLeft, Ban, BadgeCheck, Banknote, FileText, Plus, RotateCcw, Wallet } from "lucide-react";
@@ -95,6 +96,7 @@ function LoanDetails() {
             {can("loans.manage") && l.status === "approved" && <Button onClick={() => setAction("disburse")}><Banknote /> Mark as disbursed</Button>}
             {can("loans.manage") && (l.status === "pending" || l.status === "approved") && <Button variant="outline" onClick={() => setAction("cancel")}><Ban /> Cancel</Button>}
             {can("repayments.record") && active && <Button variant="success" onClick={() => setPayOpen(true)}><Plus /> Add repayment</Button>}
+            <Button variant="outline" asChild><Link to="/agreements/$loanId" params={{ loanId: l.id! }}><FileSignature /> Loan agreement</Link></Button>
             <Button variant="outline" asChild><Link to="/statements" search={{ customer: l.customer_id!, loan: l.id! }}><FileText /> Generate statement</Link></Button>
           </>
         }
