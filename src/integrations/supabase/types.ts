@@ -25,6 +25,7 @@ export type Database = {
           id: number
           summary: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -70,6 +71,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           assessed_by?: string
           assessment_date?: string
@@ -138,6 +140,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           default_daily_allowance?: number
           id?: number
@@ -161,6 +164,7 @@ export type Database = {
           used_on: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           assessment_id?: string | null
           created_at?: string
@@ -207,6 +211,7 @@ export type Database = {
           id_number: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           customer_id: string
           id_number: string
@@ -251,6 +256,7 @@ export type Database = {
           phone: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           account_number?: string
           address?: string | null
@@ -297,7 +303,7 @@ export type Database = {
           customer_signed_at: string | null
           customer_signed_name: string | null
           customer_signed_place: string | null
-          details: Json
+          details: NonNullable<Json>
           id: string
           loan_id: string
           paper_recorded_by: string | null
@@ -319,6 +325,7 @@ export type Database = {
           witness_signed_at: string | null
           witness_signed_place: string | null
         }
+        ComputedFields: never
         Insert: {
           agreement_number: string
           created_at?: string
@@ -330,7 +337,7 @@ export type Database = {
           customer_signed_at?: string | null
           customer_signed_name?: string | null
           customer_signed_place?: string | null
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           loan_id: string
           paper_recorded_by?: string | null
@@ -363,7 +370,7 @@ export type Database = {
           customer_signed_at?: string | null
           customer_signed_name?: string | null
           customer_signed_place?: string | null
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           loan_id?: string
           paper_recorded_by?: string | null
@@ -430,6 +437,7 @@ export type Database = {
           txn_date: string
           txn_type: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -526,6 +534,7 @@ export type Database = {
           total_repayable: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount_paid?: number
           approved_at?: string | null
@@ -611,6 +620,7 @@ export type Database = {
           read_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           notification_id: string
           read_at?: string
@@ -641,6 +651,7 @@ export type Database = {
           title: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           entity_id?: string | null
@@ -671,6 +682,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string
@@ -708,6 +720,7 @@ export type Database = {
           status: string
           transaction_reference: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           captured_by?: string
@@ -778,6 +791,7 @@ export type Database = {
           updated_by: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           daily_allowance: number
           updated_at?: string
@@ -815,6 +829,7 @@ export type Database = {
           total_credits: number
           total_debits: number
         }
+        ComputedFields: never
         Insert: {
           closing_balance: number
           customer_id: string
@@ -881,6 +896,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -920,6 +936,7 @@ export type Database = {
           phone: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           account_number?: string | null
           active_loans?: never
@@ -1006,6 +1023,7 @@ export type Database = {
           total_repayable: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "loans_customer_id_fkey"
@@ -1038,7 +1056,7 @@ export type Database = {
       }
       create_customer: { Args: { _data: Json }; Returns: string }
       credit_allowance_for: { Args: { _user_id: string }; Returns: number }
-      dashboard_stats: { Args: never; Returns: Json }
+      dashboard_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       generate_statement: {
         Args: {
           _customer_id: string
@@ -1097,16 +1115,19 @@ export type Database = {
         }
         Returns: undefined
       }
-      my_credit_status: { Args: never; Returns: Json }
+      my_credit_status: { Args: Record<PropertyKey, never>; Returns: Json }
       recompute_loan: { Args: { _loan_id: string }; Returns: undefined }
-      refresh_loan_statuses: { Args: never; Returns: number }
+      refresh_loan_statuses: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       reverse_repayment: {
         Args: { _reason: string; _repayment_id: string }
         Returns: undefined
       }
-      sa_today: { Args: never; Returns: string }
+      sa_today: { Args: Record<PropertyKey, never>; Returns: string }
       staff_credit_overview: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           daily_allowance: number
           email: string
