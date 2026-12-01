@@ -14,7 +14,7 @@ import { EmptyState, LoadingRows, PageHeader, Panel } from "@/components/app/kit
 import { Logo } from "@/components/app/Logo";
 import { COMPANY, addressLines, statementAmount } from "@/lib/company";
 import { withRunningBalance } from "@/lib/finance";
-import { buildStatementPdf, footerText, type StatementData } from "@/lib/statement-pdf";
+import { buildStatementPdf, type StatementData } from "@/lib/statement-pdf";
 import { fmtDate, fmtDateTime, friendlyError, money, saToday } from "@/lib/format";
 
 type Search = { customer?: string; loan?: string; statement?: string };
@@ -166,7 +166,6 @@ function StatementView({ id }: { id: string }) {
     }
   }
 
-  const footer = footerText(d);
   const amt = statementAmount;
   const companyLines = [COMPANY.name, ...COMPANY.addressLines, ...(COMPANY.phone ? [`Tel: ${COMPANY.phone}`] : [])];
   const personal = [d.customer.name, ...addressLines(d.customer.address), d.customer.phone].filter(Boolean);
@@ -182,19 +181,19 @@ function StatementView({ id }: { id: string }) {
         </div>
       </div>
 
-      <div className="overflow-x-auto">
-        <article className="print-sheet mx-auto min-w-[720px] max-w-[860px] border bg-card p-10 text-[13px] leading-snug text-foreground shadow-card print:min-w-0 print:max-w-none print:border-0 print:shadow-none">
-          <div className="flex items-start justify-between gap-6">
-            <div>
+      <div>
+        <article className="print-sheet mx-auto w-full max-w-[860px] overflow-hidden border bg-card p-4 sm:p-10 text-[13px] leading-snug text-foreground shadow-card print:min-w-0 print:max-w-none print:border-0 print:shadow-none">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="min-w-0">
               <p className="text-sm">{COMPANY.tagline}</p>
               <h2 className="mt-2 text-2xl font-bold">Loan Account Statement</h2>
             </div>
-            <Logo tone="dark" />
+            <div className="shrink-0"><Logo tone="dark" /></div>
           </div>
 
-          <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-start gap-6">
+          <div className="mt-4 grid grid-cols-1 items-start gap-4 sm:grid-cols-[1fr_auto_1fr] sm:gap-6">
             <div className="self-end font-bold">{companyLines.map((l) => <p key={l}>{l}</p>)}</div>
-            <div className="w-52 border-2 border-foreground px-3 py-3 text-center">
+            <div className="w-full border-2 sm:w-52 border-foreground px-3 py-3 text-center">
               <p>H&amp;M Consulting &amp; Tech</p>
               <p className="mt-1 text-base">{fmtDate(d.generated_at)}</p>
               <p className="text-base">Ref: {d.statement_number}</p>
@@ -206,7 +205,7 @@ function StatementView({ id }: { id: string }) {
                 <p className="text-xs">Outstanding balance</p>
                 <p className="text-xs tabular">R {amt(d.closing_balance)}</p>
               </div>
-              <dl className="grid grid-cols-[auto_auto] justify-end gap-x-3 font-bold">
+              <dl className="grid grid-cols-[auto_auto] justify-start sm:justify-end gap-x-3 font-bold">
                 <dt className="text-right">From Date:</dt><dd className="tabular">{fmtDate(d.period_start)}</dd>
                 <dt className="text-right">To Date:</dt><dd className="tabular">{fmtDate(d.period_end)}</dd>
                 <dt className="text-right">Print Date:</dt><dd className="tabular">{fmtDate(new Date())}</dd>
@@ -214,39 +213,35 @@ function StatementView({ id }: { id: string }) {
             </div>
           </div>
 
-          <div className="mt-6 flex items-start justify-between gap-6">
+          <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
             <div>
               <p className="text-[15px] font-bold">Personal Details</p>
               {personal.map((l, i) => <p key={i}>{l}</p>)}
             </div>
-            <p className="mt-5 flex gap-6"><span>Account Number</span><span className="tabular">{d.customer.account_number}</span></p>
+            <p className="flex gap-6 sm:mt-5"><span>Account Number</span><span className="tabular">{d.customer.account_number}</span></p>
           </div>
 
           {d.loans.length > 0 && (
-            <table className="mt-6 w-full text-xs">
-              <thead className="text-left font-bold"><tr><th className="py-1 pr-2">Loan Reference</th><th className="py-1 pr-2">Issue Date</th><th className="py-1 text-right">Borrowed (R)</th><th className="py-1 text-right">Interest (R)</th><th className="py-1 text-right">Fees (R)</th><th className="py-1 text-right">Total Repayable (R)</th><th className="py-1 text-right">Paid (R)</th><th className="py-1 text-right">Outstanding (R)</th></tr></thead>
+            <div className="mt-6 overflow-x-auto"><table className="w-full min-w-[560px] text-xs">
+              <thead className="text-left font-bold"><tr><th className="py-1 pr-2">Loan Reference</th><th className="py-1 pr-2">Issue Date</th><th className="whitespace-nowrap py-1 pl-2 text-right">Borrowed (R)</th><th className="whitespace-nowrap py-1 pl-2 text-right">Interest (R)</th><th className="whitespace-nowrap py-1 pl-2 text-right">Fees (R)</th><th className="whitespace-nowrap py-1 pl-2 text-right">Total Repayable (R)</th><th className="whitespace-nowrap py-1 pl-2 text-right">Paid (R)</th><th className="whitespace-nowrap py-1 pl-2 text-right">Outstanding (R)</th></tr></thead>
               <tbody>{d.loans.map((l) => (
-                <tr key={l.loan_reference}><td className="py-0.5 pr-2">{l.loan_reference}</td><td className="py-0.5 pr-2 tabular">{fmtDate(l.issue_date)}</td><td className="text-right tabular">{amt(l.principal)}</td><td className="text-right tabular">{amt(l.interest_amount)}</td><td className="text-right tabular">{amt(l.fees)}</td><td className="text-right tabular">{amt(l.total_repayable)}</td><td className="text-right tabular">{amt(l.amount_paid)}</td><td className="text-right tabular">{amt(l.outstanding_balance)}</td></tr>
+                <tr key={l.loan_reference}><td className="py-0.5 pr-2">{l.loan_reference}</td><td className="py-0.5 pr-2 tabular">{fmtDate(l.issue_date)}</td><td className="whitespace-nowrap pl-2 text-right tabular">{amt(l.principal)}</td><td className="whitespace-nowrap pl-2 text-right tabular">{amt(l.interest_amount)}</td><td className="whitespace-nowrap pl-2 text-right tabular">{amt(l.fees)}</td><td className="whitespace-nowrap pl-2 text-right tabular">{amt(l.total_repayable)}</td><td className="whitespace-nowrap pl-2 text-right tabular">{amt(l.amount_paid)}</td><td className="whitespace-nowrap pl-2 text-right tabular">{amt(l.outstanding_balance)}</td></tr>
               ))}</tbody>
-            </table>
+            </table></div>
           )}
 
-          <table className="mt-6 w-full text-xs">
-            <thead className="text-left align-bottom font-bold"><tr><th className="w-24 py-1">Posting Date</th><th className="w-24 py-1">Transaction Date</th><th className="py-1">Description</th><th className="w-28 py-1 text-right">Money In (R)</th><th className="w-28 py-1 text-right">Money Out (R)</th><th className="w-28 py-1 text-right">Balance (R)</th></tr></thead>
+          <div className="mt-6 overflow-x-auto"><table className="w-full min-w-[560px] text-xs">
+            <thead className="text-left align-bottom font-bold"><tr><th className="w-24 py-1">Posting Date</th><th className="w-24 py-1">Transaction Date</th><th className="py-1">Description</th><th className="w-28 whitespace-nowrap py-1 pl-2 text-right">Money In (R)</th><th className="w-28 whitespace-nowrap py-1 pl-2 text-right">Money Out (R)</th><th className="w-28 whitespace-nowrap py-1 pl-2 text-right">Balance (R)</th></tr></thead>
             <tbody className="align-top">
-              <tr><td className="py-0.5 tabular">{fmtDate(d.period_start)}</td><td className="tabular">{fmtDate(d.period_start)}</td><td>Opening Balance</td><td /><td /><td className="text-right tabular">{amt(d.opening_balance)}</td></tr>
+              <tr><td className="py-0.5 tabular">{fmtDate(d.period_start)}</td><td className="tabular">{fmtDate(d.period_start)}</td><td>Opening Balance</td><td /><td /><td className="whitespace-nowrap pl-2 text-right tabular">{amt(d.opening_balance)}</td></tr>
               {d.rows.map((r, i) => (
-                <tr key={i}><td className="py-0.5 tabular">{fmtDate(r.created_at)}</td><td className="tabular">{fmtDate(r.txn_date)}</td><td className="pr-3">{r.description}</td><td className="text-right tabular">{r.credit ? amt(r.credit) : ""}</td><td className="text-right tabular">{r.debit ? amt(r.debit) : ""}</td><td className="text-right tabular">{amt(r.balance)}</td></tr>
+                <tr key={i}><td className="py-0.5 tabular">{fmtDate(r.created_at)}</td><td className="tabular">{fmtDate(r.txn_date)}</td><td className="pr-3">{r.description}</td><td className="whitespace-nowrap pl-2 text-right tabular">{r.credit ? amt(r.credit) : ""}</td><td className="whitespace-nowrap pl-2 text-right tabular">{r.debit ? amt(r.debit) : ""}</td><td className="whitespace-nowrap pl-2 text-right tabular">{amt(r.balance)}</td></tr>
               ))}
               {!d.rows.length && <tr><td colSpan={6} className="py-3 text-center text-muted-foreground">No transactions in this period.</td></tr>}
             </tbody>
-            <tfoot className="border-t border-foreground font-bold"><tr><td /><td /><td className="py-1">Totals / Closing Balance</td><td className="text-right tabular">{amt(d.total_credits)}</td><td className="text-right tabular">{amt(d.total_debits)}</td><td className="text-right tabular">{amt(d.closing_balance)}</td></tr></tfoot>
-          </table>
+            <tfoot className="border-t border-foreground font-bold"><tr><td /><td /><td className="py-1">Closing Balance</td><td className="whitespace-nowrap pl-2 text-right tabular">{amt(d.total_credits)}</td><td className="whitespace-nowrap pl-2 text-right tabular">{amt(d.total_debits)}</td><td className="whitespace-nowrap pl-2 text-right tabular">{amt(d.closing_balance)}</td></tr></tfoot>
+          </table></div>
 
-          <footer className="mt-10 text-center text-[11px]">
-            <p>{footer.line1}</p>
-            <p>{footer.line2}</p>
-          </footer>
         </article>
       </div>
     </section>

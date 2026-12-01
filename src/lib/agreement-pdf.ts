@@ -1,6 +1,5 @@
 import { COMPANY, addressLines, statementAmount } from "./company";
 import { fmtDate, fmtDateTime } from "./format";
-import { footerText } from "./statement-pdf";
 import {
   AGREEMENT_FIELDS,
   DECLARATIONS,
@@ -363,8 +362,7 @@ export async function buildAgreementPdf(d: AgreementDoc) {
     y += wrapped.length * 9.5 + 26;
   }
 
-  // ── Running header, footer, initials and page numbers ──
-  const { line1, line2 } = footerText({ id: d.id, statement_number: d.agreement_number, generated_at: d.created_at });
+  // ── Running header (footer intentionally blank) ──
   const pages = doc.getNumberOfPages();
   for (let i = 1; i <= pages; i++) {
     doc.setPage(i);
@@ -381,17 +379,6 @@ export async function buildAgreementPdf(d: AgreementDoc) {
       doc.setLineWidth(0.5);
       doc.line(L, 44, R, 44);
     }
-    font("normal", 7.5);
-    ink();
-    doc.text(line1, W / 2, H - 46, { align: "center", maxWidth: W - 80 });
-    doc.text(line2, W / 2, H - 36, { align: "center", maxWidth: W - 80 });
-    doc.text("Customer initials:", L, H - 20);
-    doc.setDrawColor(...INK);
-    doc.setLineWidth(0.5);
-    doc.line(L + 64, H - 19, L + 130, H - 19);
-    doc.text("H&M initials:", L + 145, H - 20);
-    doc.line(L + 193, H - 19, L + 259, H - 19);
-    doc.text(`Page ${i} of ${pages}`, R, H - 20, { align: "right" });
   }
   return doc;
 }

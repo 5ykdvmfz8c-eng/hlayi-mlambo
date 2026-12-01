@@ -120,7 +120,7 @@ export async function buildStatementPdf(d: StatementData) {
     theme: "plain" as const,
     styles: { fontSize: 8, cellPadding: { top: 1.5, bottom: 1.5, left: 2, right: 2 }, textColor: INK, font: "helvetica" },
     headStyles: { fontStyle: "bold" as const, textColor: INK, valign: "bottom" as const },
-    margin: { left: L, right: 40, bottom: 70 },
+    margin: { left: L, right: 40, bottom: 40 },
   };
   // Right-align header and footer cells over money columns.
   const alignMoney = (from: number) => (data: { section: string; column: { index: number }; cell: { styles: { halign: string } } }) => {
@@ -150,24 +150,12 @@ export async function buildStatementPdf(d: StatementData) {
       [fmtDate(d.period_start), fmtDate(d.period_start), "Opening Balance", "", "", statementAmount(d.opening_balance)],
       ...d.rows.map((r) => [fmtDate(r.created_at), fmtDate(r.txn_date), r.description, r.credit ? statementAmount(r.credit) : "", r.debit ? statementAmount(r.debit) : "", statementAmount(r.balance)]),
     ],
-    foot: [["", "", "Totals / Closing Balance", statementAmount(d.total_credits), statementAmount(d.total_debits), statementAmount(d.closing_balance)]],
+    foot: [["", "", "Closing Balance", statementAmount(d.total_credits), statementAmount(d.total_debits), statementAmount(d.closing_balance)]],
     footStyles: { fontStyle: "bold", textColor: INK, lineWidth: { top: 0.8 }, lineColor: INK },
     showFoot: "lastPage",
     didParseCell: alignMoney(3),
     columnStyles: { 0: { cellWidth: 62 }, 1: { cellWidth: 62 }, 2: { cellWidth: "auto" }, 3: { halign: "right", cellWidth: 70 }, 4: { halign: "right", cellWidth: 72 }, 5: { halign: "right", cellWidth: 70 } },
   });
 
-  const { line1, line2 } = footerText(d);
-  const pages = doc.getNumberOfPages();
-  for (let i = 1; i <= pages; i++) {
-    doc.setPage(i);
-    const H = doc.internal.pageSize.getHeight();
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(7.5);
-    doc.setTextColor(...INK);
-    doc.text(line1, W / 2, H - 46, { align: "center", maxWidth: W - 80 });
-    doc.text(line2, W / 2, H - 36, { align: "center", maxWidth: W - 80 });
-    doc.text(`Page ${i} of ${pages}`, R, H - 20, { align: "right" });
-  }
   return doc;
 }
