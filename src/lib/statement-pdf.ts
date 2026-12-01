@@ -1,5 +1,5 @@
 import { COMPANY, addressLines, statementAmount } from "./company";
-import { fmtDate, fmtDateTime } from "./format";
+import { fmtDate } from "./format";
 
 export type StatementData = {
   id: string;
@@ -22,15 +22,15 @@ const INK: [number, number, number] = [20, 20, 20];
 const NAVY: [number, number, number] = [11, 31, 75];
 const BLUE: [number, number, number] = [31, 92, 255];
 const GREY: [number, number, number] = [95, 95, 95];
+const TOTAL_ROW_FILL: [number, number, number] = [245, 245, 245];
+const round2 = (n: number) => Math.round(n * 100) / 100;
 
-export function footerText(d: Pick<StatementData, "id" | "statement_number" | "generated_at">) {
-  const provider = COMPANY.ncrNumber
-    ? `${COMPANY.name} is a registered credit provider (NCR Reg. No. ${COMPANY.ncrNumber}).`
-    : `${COMPANY.name}.`;
-  const reg = COMPANY.registrationNumber ? ` CIPC Reg. No.: ${COMPANY.registrationNumber}.` : "";
+/** Total row values come from the displayed transactions, not stored statement aggregates. */
+export function statementTotals(d: Pick<StatementData, "rows" | "opening_balance">) {
   return {
-    line1: `${provider}${reg} Confidential - contains personal information protected under POPIA.`,
-    line2: `Unique Document No.: ${d.id} / ${d.statement_number} / ${fmtDateTime(d.generated_at)}`,
+    moneyIn: round2(d.rows.reduce((sum, row) => sum + Number(row.credit), 0)),
+    moneyOut: round2(d.rows.reduce((sum, row) => sum + Number(row.debit), 0)),
+    closingBalance: round2(d.rows.at(-1)?.balance ?? d.opening_balance),
   };
 }
 
@@ -42,11 +42,8 @@ export async function buildStatementPdf(d: StatementData) {
   const L = 40;
   const R = W - 40;
 
-  // Tagline + title (top left)
+  // Title (top left); the approved layout has no tagline above it.
   doc.setTextColor(...INK);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(9.5);
-  doc.text(COMPANY.tagline, L, 52);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(17);
   doc.text("Loan Account Statement", L, 76);
@@ -142,6 +139,7 @@ export async function buildStatementPdf(d: StatementData) {
   }
 
   // Transactions
+  const totals = statementTotals(d);
   autoTable(doc, {
     ...plain,
     startY: y,
@@ -150,12 +148,21 @@ export async function buildStatementPdf(d: StatementData) {
       [fmtDate(d.period_start), fmtDate(d.period_start), "Opening Balance", "", "", statementAmount(d.opening_balance)],
       ...d.rows.map((r) => [fmtDate(r.created_at), fmtDate(r.txn_date), r.description, r.credit ? statementAmount(r.credit) : "", r.debit ? statementAmount(r.debit) : "", statementAmount(r.balance)]),
     ],
-    foot: [["", "", "Closing Balance", statementAmount(d.total_credits), statementAmount(d.total_debits), statementAmount(d.closing_balance)]],
-    footStyles: { fontStyle: "bold", textColor: INK, lineWidth: { top: 0.8 }, lineColor: INK },
+    foot: [["Total", "", "", statementAmount(totals.moneyIn), statementAmount(totals.moneyOut), statementAmount(totals.closingBalance)]],
+    footStyles: { fontStyle: "bold", textColor: INK, fillColor: TOTAL_ROW_FILL, lineWidth: 0, cellPadding: { top: 4, bottom: 4, left: 2, right: 2 } },
     showFoot: "lastPage",
     didParseCell: alignMoney(3),
     columnStyles: { 0: { cellWidth: 62 }, 1: { cellWidth: 62 }, 2: { cellWidth: "auto" }, 3: { halign: "right", cellWidth: 70 }, 4: { halign: "right", cellWidth: 72 }, 5: { halign: "right", cellWidth: 70 } },
   });
+
+  const pageCount = doc.getNumberOfPages();
+  for (let page = 1; page <= pageCount; page++) {
+    doc.setPage(page);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8);
+    doc.setTextColor(...INK);
+    doc.text(`Page ${page} of ${pageCount}`, R, doc.internal.pageSize.getHeight() - 18, { align: "right" });
+  }
 
   return doc;
 }

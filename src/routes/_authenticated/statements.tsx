@@ -14,7 +14,7 @@ import { EmptyState, LoadingRows, PageHeader, Panel } from "@/components/app/kit
 import { Logo } from "@/components/app/Logo";
 import { COMPANY, addressLines, statementAmount } from "@/lib/company";
 import { withRunningBalance } from "@/lib/finance";
-import { buildStatementPdf, type StatementData } from "@/lib/statement-pdf";
+import { buildStatementPdf, statementTotals, type StatementData } from "@/lib/statement-pdf";
 import { fmtDate, fmtDateTime, friendlyError, money, saToday } from "@/lib/format";
 
 type Search = { customer?: string; loan?: string; statement?: string };
@@ -153,7 +153,8 @@ function StatementView({ id }: { id: string }) {
   if (q.isLoading) return <LoadingRows rows={6} />;
   const d = q.data;
   if (!d) return null;
-  const reconciled = Math.abs((d.rows.at(-1)?.balance ?? d.opening_balance) - d.closing_balance) < 0.01;
+  const totals = statementTotals(d);
+  const reconciled = Math.abs(totals.closingBalance - d.closing_balance) < 0.01;
 
   async function download() {
     setDownloading(true);
@@ -185,8 +186,7 @@ function StatementView({ id }: { id: string }) {
         <article className="print-sheet mx-auto w-full max-w-[860px] overflow-hidden border bg-card p-4 sm:p-10 text-[13px] leading-snug text-foreground shadow-card print:min-w-0 print:max-w-none print:border-0 print:shadow-none">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
-              <p className="text-sm">{COMPANY.tagline}</p>
-              <h2 className="mt-2 text-2xl font-bold">Loan Account Statement</h2>
+              <h2 className="mt-7 text-2xl font-bold">Loan Account Statement</h2>
             </div>
             <div className="shrink-0"><Logo tone="dark" /></div>
           </div>
@@ -239,9 +239,10 @@ function StatementView({ id }: { id: string }) {
               ))}
               {!d.rows.length && <tr><td colSpan={6} className="py-3 text-center text-muted-foreground">No transactions in this period.</td></tr>}
             </tbody>
-            <tfoot className="border-t border-foreground font-bold"><tr><td /><td /><td className="py-1">Closing Balance</td><td className="whitespace-nowrap pl-2 text-right tabular">{amt(d.total_credits)}</td><td className="whitespace-nowrap pl-2 text-right tabular">{amt(d.total_debits)}</td><td className="whitespace-nowrap pl-2 text-right tabular">{amt(d.closing_balance)}</td></tr></tfoot>
+            <tfoot className="bg-muted/50 font-bold"><tr><td className="py-1.5">Total</td><td /><td /><td className="whitespace-nowrap py-1.5 pl-2 text-right tabular">{amt(totals.moneyIn)}</td><td className="whitespace-nowrap py-1.5 pl-2 text-right tabular">{amt(totals.moneyOut)}</td><td className="whitespace-nowrap py-1.5 pl-2 text-right tabular">{amt(totals.closingBalance)}</td></tr></tfoot>
           </table></div>
 
+          <p className="mt-8 text-right text-xs print:fixed print:bottom-5 print:right-10 print:m-0">Page 1 of 1</p>
         </article>
       </div>
     </section>
