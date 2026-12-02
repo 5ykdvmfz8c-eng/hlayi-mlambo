@@ -70,9 +70,16 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --shadow-card: var(--shadow-card);
   --shadow-elevated: var(--shadow-elevated);
+  --color-statement-paper: var(--statement-paper);
+  --color-statement-ink: var(--statement-ink);
 }
 
 :root {
+  --statement-paper: oklch(1 0 0);
+  --statement-ink: oklch(0.22 0.075 264);
+  --statement-summary-title: oklch(0.77 0 0);
+  --statement-summary-fill: oklch(0.87 0 0);
+  --statement-total-fill: oklch(0.93 0 0);
   --radius: 0.875rem;
   --background: oklch(0.975 0.006 250);
   --foreground: oklch(0.24 0.06 262);
@@ -159,6 +166,53 @@
 }
 
 /* Zero page margin stops the browser printing its own page title, web address and date on statements. */
+.statement-scroll { overflow-x: auto; }
+.statement-sheet {
+  width: 794px;
+  min-height: 1123px;
+  margin: 0 auto;
+  padding: 34px 24px 30px;
+  display: flex;
+  flex-direction: column;
+  background: var(--statement-paper);
+  color: var(--statement-ink);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+.statement-heading { display: flex; align-items: center; justify-content: space-between; margin: 0 18px 24px; }
+.statement-heading h2 { font-family: inherit; font-size: 29px; font-weight: 700; letter-spacing: 0; }
+.statement-heading .font-display { font-family: Arial, Helvetica, sans-serif; font-size: 40px; letter-spacing: 0; }
+.statement-heading .uppercase { font-size: 10px; letter-spacing: 1.2px; }
+.statement-heading .text-muted-foreground { color: var(--statement-ink); }
+.statement-top { display: grid; grid-template-columns: 204px 222px 1fr; gap: 16px; margin: 0 20px; }
+.statement-office p, .statement-personal p { overflow-wrap: anywhere; }
+.statement-personal { margin-top: 20px; }
+.statement-reference { border: 2px solid var(--statement-ink); padding: 12px 8px; text-align: center; font-size: 17px; line-height: 1.45; align-self: start; overflow-wrap: anywhere; }
+.statement-summary { padding-left: 22px; }
+.statement-summary h3 { font: bold 21px Arial, Helvetica, sans-serif; letter-spacing: 0; margin: 7px 0 6px; white-space: nowrap; }
+.statement-dates { display: grid; grid-template-columns: auto auto; gap: 4px 14px; justify-content: end; margin-top: 22px; font-weight: bold; white-space: nowrap; }
+.statement-dates dt { text-align: right; }
+.statement-account { display: flex; justify-content: end; gap: 24px; margin: 24px 20px 17px; }
+.statement-loan-title { text-align: center; background: var(--statement-summary-title); font-size: 20px; font-weight: bold; padding: 3px; }
+.statement-sheet table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
+.statement-sheet th { font-weight: bold; }
+.statement-sheet th, .statement-sheet td { padding: 2px 5px; vertical-align: top; }
+.statement-loans { background: var(--statement-summary-fill); }
+.statement-loans th { font-weight: normal; }
+.statement-loans th, .statement-loans td { text-align: right; }
+.statement-loans th:first-child, .statement-loans td:first-child { text-align: center; }
+.statement-transactions { margin-top: 10px; }
+.statement-transactions thead { border-bottom: 1px solid var(--statement-ink); }
+.statement-transactions th { text-align: left; }
+.statement-transactions td:nth-child(2) { overflow-wrap: anywhere; }
+.statement-transactions th:nth-child(n+3), .statement-transactions td:nth-child(n+3) { text-align: right; white-space: nowrap; }
+.statement-sheet tfoot { background: var(--statement-total-fill); font-weight: bold; }
+.statement-sheet tfoot td { padding-top: 5px; padding-bottom: 5px; }
+.statement-total-spacer td { height: 18px; }
+.statement-page { margin-top: auto; padding-top: 30px; text-align: right; font-size: 14px; }
+
 @page {
   size: A4;
   margin: 0;
@@ -171,4 +225,10 @@
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
   }
+  body:has(.statement-sheet), body:has(.statement-sheet) .bg-background { background: var(--statement-paper) !important; }
+  .statement-scroll { overflow: visible; }
+  .print-sheet.statement-sheet { width: 210mm; min-height: 297mm; padding: 9mm 6.4mm 8mm; }
+  .statement-sheet table { break-inside: auto; }
+  .statement-sheet tr { break-inside: avoid; }
+  .statement-page { position: fixed; bottom: 8mm; right: 6.4mm; }
 }

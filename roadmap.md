@@ -9,6 +9,7 @@
 - [x] Loans list + loan details (approve, disburse, cancel)
 - [x] Repayments (record, reverse)
 - [x] Statements (PDF, print, history)
+- [x] Match the latest uploaded statement layout in preview, print and PDF; verify the result.
 - [x] Reports (PDF + Excel)
 - [x] Loan agreements (PDF, e-sign link)
 - [ ] Notifications centre

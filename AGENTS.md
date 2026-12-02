@@ -32,3 +32,4 @@ use the editor.
 ## Project rules
 - Reports are built client-side in `src/routes/_authenticated/reports.tsx` as a `Report` object and exported via `src/lib/report-export.ts`; period ranges come from `src/lib/report-period.ts` — one shape keeps screen, PDF and Excel identical.
 - Printing relies on `@page { margin: 0 }` plus `.print-sheet` padding in `src/styles.css` — zero margin stops browsers printing the page URL/title on statements.
+- Statements use a fixed A4-proportioned sheet with scoped document styles and horizontal scrolling on narrow screens; this preserves the same column alignment in preview, print and PDF.
