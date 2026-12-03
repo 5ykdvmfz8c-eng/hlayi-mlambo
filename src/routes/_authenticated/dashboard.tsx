@@ -1,14 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
-import { AlertTriangle, ArrowRight, CalendarClock, Gauge, HandCoins, TrendingUp, Users, Wallet } from "lucide-react";
+import { AlertTriangle, ArrowRight, Bell, FileText, BarChart3, UserPlus, CalendarClock, Gauge, HandCoins, TrendingUp, Users, Wallet } from "lucide-react";
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-staff";
+import { useNotifications } from "@/hooks/use-notifications";
+import skyline from "@/assets/dashboard-skyline.jpg";
 import { money, moneyShort, fmtDate, saToday } from "@/lib/format";
-import { EmptyState, LoadingRows, Panel, PageHeader, StatCard, Pill } from "@/components/app/kit";
+import { EmptyState, LoadingRows, Panel, StatCard, Pill } from "@/components/app/kit";
 import { riskLabel } from "@/components/app/kit";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -24,6 +26,15 @@ type Stats = {
   monthly_series: { month: string; issued: number; repaid: number }[];
   status_distribution: Record<string, number>; risk_distribution: Record<string, number>;
 };
+
+const QUICK = [
+  { to: "/customers", label: "Customers", icon: UserPlus },
+  { to: "/loans", label: "Loans", icon: HandCoins },
+  { to: "/repayments", label: "Repayments", icon: Wallet },
+  { to: "/statements", label: "Statements", icon: FileText },
+  { to: "/reports", label: "Reports", icon: BarChart3 },
+  { to: "/credit-assessment", label: "Assessments", icon: Gauge },
+] as const;
 
 const STATUS_COLORS: Record<string, string> = {
   active: "var(--color-success)", partially_paid: "var(--color-primary)", fully_paid: "var(--color-navy)",
@@ -71,6 +82,8 @@ function Dashboard() {
   });
 
   const s = stats.data;
+  const { unread } = useNotifications(me?.id);
+  const welcomeDate = new Intl.DateTimeFormat("en-ZA", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Johannesburg" }).format(new Date());
   const today = saToday();
   const upcoming = (loans.data ?? []).filter((l) => l.next_due_date && l.next_due_date >= today).slice(0, 6);
   const overdue = (loans.data ?? []).filter((l) => l.status === "overdue");
@@ -85,7 +98,35 @@ function Dashboard() {
 
   return (
     <>
-      <PageHeader title="Dashboard" subtitle={`Welcome back, ${me?.full_name.split(" ")[0] ?? ""}. Here's what's happening with the business today.`} />
+      <section className="relative mb-6 overflow-hidden rounded-3xl shadow-elevated">
+        <img src={skyline} alt="" width={1920} height={640} className="absolute inset-0 h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-photo-overlay" />
+        <div className="relative flex flex-col gap-5 p-6 text-navy-foreground sm:p-8 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-navy-muted">{welcomeDate}</p>
+            <h1 className="mt-2 text-2xl font-semibold sm:text-3xl">Welcome back, {me?.full_name ?? ""}</h1>
+            <p className="mt-1 max-w-lg text-sm text-navy-muted">Here's what's happening with the business today.</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link to="/notifications" className="flex items-center gap-2 rounded-xl bg-card/15 px-4 py-2.5 text-sm font-medium backdrop-blur hover:bg-card/25">
+              <Bell className="size-4" /> {unread} unread notification{unread === 1 ? "" : "s"}
+            </Link>
+            <div className="rounded-xl bg-card/15 px-4 py-2.5 backdrop-blur">
+              <p className="text-[0.7rem] uppercase tracking-wide text-navy-muted">Outstanding loan book</p>
+              <p className="font-display text-lg font-semibold tabular">{s ? money(s.outstanding_balance) : "…"}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <Panel title="Quick actions" className="mb-6" bodyClassName="grid grid-cols-3 gap-3 sm:grid-cols-6">
+        {QUICK.filter((q) => q.to !== "/credit-assessment" || can("credit.view")).map((q) => (
+          <Link key={q.to} to={q.to} className="group flex flex-col items-center gap-2 rounded-xl p-2 text-center text-xs font-medium text-navy hover:bg-accent">
+            <span className="flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-card transition-transform group-hover:-translate-y-0.5"><q.icon className="size-5" /></span>
+            {q.label}
+          </Link>
+        ))}
+      </Panel>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard icon={Users} label="Total customers" value={s ? s.total_customers : "…"} hint={s ? `+${s.customers_this_month} this month` : undefined} />

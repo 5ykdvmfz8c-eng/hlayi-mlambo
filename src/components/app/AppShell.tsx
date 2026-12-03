@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Bell, Calculator, ChevronDown, FileText, Gauge, HandCoins, LayoutDashboard, LogOut, Menu, Receipt,
-  Search, Settings, ShieldCheck, Users, Wallet, BarChart3, X,
+  Search, Settings, CalendarDays, ShieldCheck, Users, Wallet, BarChart3, X,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-staff";
@@ -57,19 +57,23 @@ function SidebarNav({ onNavigate, unread }: { onNavigate?: () => void; unread: n
   return (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
       <div className="flex items-center justify-center px-6 py-7">
-        <Logo />
+        <Logo tone="dark" />
       </div>
       <nav className="flex-1 space-y-1 overflow-y-auto px-3">
-        {NAV.filter((n) => !n.cap || can(n.cap)).map((n) => {
+        {NAV.filter((n) => !n.cap || can(n.cap)).map((n, i, arr) => {
+          const prefStart = arr.findIndex((x) => x.to === "/notifications");
           const active = pathname === n.to || pathname.startsWith(n.to + "/");
           return (
+            <div key={n.to}>
+            {(i === 0 || i === prefStart) && (
+              <p className="px-3.5 pb-2 pt-4 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{i === 0 ? "Main menu" : "Preferences"}</p>
+            )}
             <Link
-              key={n.to}
               to={n.to}
               onClick={onNavigate}
               className={cn(
                 "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors",
-                active ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-elevated" : "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                active ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-card" : "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
               )}
             >
               <n.icon className="size-[1.1rem]" />
@@ -78,6 +82,7 @@ function SidebarNav({ onNavigate, unread }: { onNavigate?: () => void; unread: n
                 <span className="rounded-full bg-destructive px-1.5 text-[0.65rem] font-bold text-destructive-foreground">{unread > 99 ? "99+" : unread}</span>
               )}
             </Link>
+            </div>
           );
         })}
       </nav>
@@ -135,7 +140,7 @@ function GlobalSearch() {
         onChange={(e) => { setTerm(e.target.value); setOpen(true); }}
         onFocus={() => setOpen(true)}
         placeholder="Search customers, loans, reference numbers…"
-        className="h-10 w-full rounded-xl border bg-background pl-9 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+        className="h-10 w-full rounded-xl border bg-muted/60 pl-9 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
       />
       {open && q.length >= 2 && (
         <div className="absolute left-0 right-0 top-12 z-50 overflow-hidden rounded-xl border bg-popover shadow-elevated">
@@ -208,7 +213,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-background">
-      <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-64 lg:block">
+      <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-sidebar-border lg:block">
         <SidebarNav unread={unread} />
       </aside>
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
@@ -224,7 +229,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <button onClick={() => setMobileOpen(true)} className="rounded-lg p-2 hover:bg-accent lg:hidden" aria-label="Open menu"><Menu className="size-5" /></button>
           <div className="hidden flex-1 sm:block"><GlobalSearch /></div>
           <div className="flex-1 sm:hidden" />
-          <span className="hidden text-sm text-muted-foreground md:block">{today}</span>
+          <span className="hidden items-center gap-1.5 rounded-xl border bg-background px-3 py-1.5 text-sm text-navy md:flex"><CalendarDays className="size-4 text-muted-foreground" />{today}</span>
           <Link to="/notifications" className="relative rounded-xl p-2 hover:bg-accent" aria-label="Notifications">
             <Bell className="size-5 text-navy" />
             {unread > 0 && <span className="absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-destructive text-[0.6rem] font-bold text-destructive-foreground">{unread > 9 ? "9+" : unread}</span>}

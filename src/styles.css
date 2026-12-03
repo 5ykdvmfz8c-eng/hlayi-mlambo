@@ -116,13 +116,14 @@
   --chart-3: oklch(0.74 0.16 60);
   --chart-4: oklch(0.6 0.21 25);
   --chart-5: oklch(0.7 0.03 260);
-  --sidebar: oklch(0.22 0.075 264);
-  --sidebar-foreground: oklch(0.82 0.03 258);
-  --sidebar-primary: oklch(0.56 0.22 262);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.45 0.04 262);
+  --sidebar-primary: oklch(0.22 0.075 264);
   --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.28 0.08 264);
-  --sidebar-accent-foreground: oklch(0.98 0.005 255);
-  --sidebar-border: oklch(0.3 0.06 264);
+  --sidebar-accent: oklch(0.96 0.012 255);
+  --sidebar-accent-foreground: oklch(0.22 0.075 264);
+  --sidebar-border: oklch(0.93 0.01 255);
+  --gradient-photo-overlay: linear-gradient(100deg, oklch(0.2 0.075 264 / 0.92) 0%, oklch(0.24 0.09 264 / 0.7) 50%, oklch(0.3 0.12 262 / 0.25) 100%);
   --sidebar-ring: oklch(0.56 0.22 262);
 
   --gradient-brand: linear-gradient(160deg, oklch(0.2 0.075 264) 0%, oklch(0.26 0.11 264) 55%, oklch(0.42 0.2 262) 100%);
@@ -143,6 +144,9 @@
     color: var(--color-foreground);
     -webkit-font-smoothing: antialiased;
   }
+  main table thead th { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  main table tbody tr { transition: background-color 120ms; }
+  main table tbody tr:hover { background-color: var(--color-muted); }
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
     letter-spacing: -0.015em;
@@ -154,6 +158,9 @@
 }
 @utility bg-primary-gradient {
   background-image: var(--gradient-primary);
+}
+@utility bg-photo-overlay {
+  background-image: var(--gradient-photo-overlay);
 }
 @utility shadow-card {
   box-shadow: var(--shadow-card);

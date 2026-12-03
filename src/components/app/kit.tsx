@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div>
+      <div className="border-l-4 border-primary pl-3">
         <h1 className="text-2xl font-semibold text-navy sm:text-[1.7rem]">{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
       </div>
@@ -19,8 +19,8 @@ export function Panel({ title, action, children, className, bodyClassName }: { t
   return (
     <section className={cn("rounded-2xl border bg-card shadow-card", className)}>
       {(title || action) && (
-        <div className="flex items-center justify-between gap-2 border-b px-5 py-3.5">
-          <h2 className="text-sm font-semibold text-navy">{title}</h2>
+        <div className="flex items-center justify-between gap-2 border-b px-5 py-4">
+          <h2 className="text-[0.95rem] font-semibold text-navy">{title}</h2>
           {action}
         </div>
       )}
@@ -46,7 +46,7 @@ export type Tone = "primary" | "success" | "warning" | "danger" | "navy";
 
 export function StatCard({ label, value, hint, icon: Icon, tone = "primary", className }: { label: string; value: ReactNode; hint?: ReactNode; icon: LucideIcon; tone?: Tone; className?: string }) {
   return (
-    <div className={cn("flex items-start gap-4 rounded-2xl border bg-card p-5 shadow-card", className)}>
+    <div className={cn("flex items-start gap-4 rounded-2xl border bg-card p-5 shadow-card transition-shadow hover:shadow-elevated", className)}>
       <div className={toneIcon({ tone })}>
         <Icon className="size-5" />
       </div>
