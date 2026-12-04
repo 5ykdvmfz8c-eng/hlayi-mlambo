@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { FileSignature } from "lucide-react";
+import { FileSignature, HandCoins } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { ArrowLeft, Ban, BadgeCheck, Banknote, FileText, Plus, RotateCcw, Wallet } from "lucide-react";
+import { ArrowLeft, Ban, BadgeCheck, Banknote, FileText, RotateCcw, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-staff";
@@ -95,12 +95,15 @@ function LoanDetails() {
             {can("loans.manage") && l.status === "pending" && <Button onClick={() => setAction("approve")}><BadgeCheck /> Approve</Button>}
             {can("loans.manage") && l.status === "approved" && <Button onClick={() => setAction("disburse")}><Banknote /> Mark as disbursed</Button>}
             {can("loans.manage") && (l.status === "pending" || l.status === "approved") && <Button variant="outline" onClick={() => setAction("cancel")}><Ban /> Cancel</Button>}
-            {can("repayments.record") && active && <Button variant="success" onClick={() => setPayOpen(true)}><Plus /> Add repayment</Button>}
             <Button variant="outline" asChild><Link to="/agreements/$loanId" params={{ loanId: l.id! }}><FileSignature /> Loan agreement</Link></Button>
             <Button variant="outline" asChild><Link to="/statements" search={{ customer: l.customer_id!, loan: l.id! }}><FileText /> Generate statement</Link></Button>
           </>
         }
       />
+
+      {can("repayments.record") && active && (
+        <Button size="lg" className="mb-4 w-full sm:w-auto" onClick={() => setPayOpen(true)}><HandCoins /> Record Payment</Button>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard icon={Banknote} label="Original loan amount" value={money(l.principal)} hint={`Issued ${fmtDate(l.issue_date)}`} />
@@ -187,7 +190,7 @@ function LoanDetails() {
 
       <Dialog open={payOpen} onOpenChange={setPayOpen}>
         <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
-          <DialogHeader><DialogTitle>Record repayment</DialogTitle><DialogDescription>The balance, schedule and statement update automatically once saved.</DialogDescription></DialogHeader>
+          <DialogHeader><DialogTitle>Record Payment</DialogTitle><DialogDescription>The balance, schedule and statement update automatically once saved.</DialogDescription></DialogHeader>
           <RepaymentForm customerId={l.customer_id!} loanId={l.id!} onSaved={() => setPayOpen(false)} onCancel={() => setPayOpen(false)} />
         </DialogContent>
       </Dialog>
