@@ -9,7 +9,7 @@ import { useMe } from "@/hooks/use-staff";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { EmptyState, Field, LoadingRows, LoanStatusBadge, NoAccess, PageHeader, Panel, Pill, ProgressBar, StatCard } from "@/components/app/kit";
+import { EmptyState, Field, LoadingRows, LoanStatusBadge, NoAccess, PageHeader, Panel, Pill, ProgressBar } from "@/components/app/kit";
 import { RepaymentForm } from "@/components/app/RepaymentForm";
 import { buildSchedule, withRunningBalance, type Frequency } from "@/lib/finance";
 import { fmtDate, fmtDateTime, friendlyError, money, saToday, titleCase } from "@/lib/format";
@@ -105,17 +105,39 @@ function LoanDetails() {
         <Button size="lg" className="mb-4 w-full sm:w-auto" onClick={() => setPayOpen(true)}><HandCoins /> Record Payment</Button>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard icon={Banknote} label="Original loan amount" value={money(l.principal)} hint={`Issued ${fmtDate(l.issue_date)}`} />
-        <StatCard icon={FileText} tone="navy" label="Total repayable" value={money(l.total_repayable)} hint={`Interest ${money(l.interest_amount)} · fees ${money(l.fees)}`} />
-        <StatCard icon={Wallet} tone="success" label="Amount paid" value={money(l.amount_paid)} />
-        <StatCard icon={Wallet} tone={l.status === "overdue" ? "danger" : "warning"} label="Outstanding balance" value={money(l.outstanding_balance)} hint={Number(l.arrears_amount) > 0 ? `${money(l.arrears_amount)} in arrears` : l.next_due_date ? `Next ${money(l.next_due_amount)} on ${fmtDate(l.next_due_date)}` : undefined} />
-      </div>
-
-      <Panel className="mt-6">
-        <div className="mb-2 flex items-center justify-between text-sm"><span className="font-semibold text-navy">Repayment progress</span><span className="tabular text-muted-foreground">{paidPct.toFixed(1)}%</span></div>
-        <ProgressBar value={paidPct} tone={l.status === "overdue" ? "danger" : "success"} />
-      </Panel>
+      {active || l.status === "fully_paid" ? (
+        <>
+          <div className="rounded-2xl bg-brand-gradient p-6 text-navy-foreground shadow-elevated">
+            <p className="text-xs uppercase tracking-wide text-navy-muted">Outstanding balance</p>
+            <p className="mt-2 font-display text-4xl font-semibold tabular">{money(l.outstanding_balance)}</p>
+            {Number(l.arrears_amount) > 0 ? <p className="mt-1 text-sm text-navy-muted">{money(l.arrears_amount)} in arrears</p> : l.next_due_date ? <p className="mt-1 text-sm text-navy-muted">Next {money(l.next_due_amount)} on {fmtDate(l.next_due_date)}</p> : null}
+            <div className="mt-6 h-2 w-full overflow-hidden rounded-full bg-card/20"><div className="h-full rounded-full bg-card/80" style={{ width: `${Math.min(100, paidPct)}%` }} /></div>
+            <div className="mt-2 flex justify-between text-xs text-navy-muted"><span className="tabular">{money(l.amount_paid)} paid ({paidPct.toFixed(0)}%)</span><span className="tabular">Total: {money(l.total_repayable)}</span></div>
+          </div>
+          <div className="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
+            {[["Original loan", money(l.principal)], ["Issued date", fmtDate(l.issue_date)], ["Interest", money(l.interest_amount)], ["Fees", money(l.fees)]].map(([k, v]) => (
+              <div key={k} className="rounded-2xl border bg-card p-4 shadow-card"><p className="text-xs text-muted-foreground">{k}</p><p className="mt-1 truncate font-display text-xl font-semibold text-navy tabular">{v}</p></div>
+            ))}
+          </div>
+        </>
+      ) : (
+        <>
+          <section className="overflow-hidden rounded-2xl border bg-card shadow-card">
+            <h2 className="px-5 pb-2 pt-4 text-[0.95rem] font-semibold text-navy">Loan details</h2>
+            {[["Original loan amount", money(l.principal)], ["Interest", money(l.interest_amount)], ["Fees", money(l.fees)]].map(([k, v]) => (
+              <div key={k} className="flex justify-between border-t px-5 py-3 text-sm"><span>{k}</span><span className="tabular">{v}</span></div>
+            ))}
+            <div className="flex justify-between border-t px-5 py-3 font-semibold text-navy"><span>Total repayable</span><span className="tabular">{money(l.total_repayable)}</span></div>
+            <div className="flex justify-between border-t bg-accent/60 px-5 py-3 text-sm"><span>Amount paid</span><span className="tabular">{money(l.amount_paid)}</span></div>
+            <div className="flex justify-between bg-accent px-5 py-3 font-semibold text-navy"><span>Outstanding balance</span><span className="tabular">{money(l.outstanding_balance)}</span></div>
+          </section>
+          <p className="mt-4 text-sm text-muted-foreground">Issued {fmtDate(l.issue_date)}</p>
+          <div className="mt-3">
+            <div className="mb-2 flex justify-between text-sm"><span className="text-muted-foreground">Loan progress</span><span className="tabular text-muted-foreground">{paidPct.toFixed(0)}% paid</span></div>
+            <ProgressBar value={paidPct} tone="primary" />
+          </div>
+        </>
+      )}
 
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
         <Panel title="Loan terms">
